@@ -7,12 +7,12 @@
 namespace MeshInspector {
 
 // Represents a 3D point
-struct Vertex {
-    float x;
-    float y;
-    float z;
+struct Point3D {
+    double x;
+    double y;
+    double z;
 
-    bool operator==(const Vertex& other) const {
+    bool operator==(const Point3D& other) const {
         return x == other.x && y == other.y && z == other.z;
     }
 };
@@ -30,8 +30,8 @@ struct Face {
 
 // Axis-aligned bounding box
 struct BoundingBox {
-    Vertex min;
-    Vertex max;
+    Point3D min;
+    Point3D max;
 };
 
 // Mesh class for storing and inspecting 3D triangle meshes
@@ -40,14 +40,14 @@ public:
     Mesh() = default;
 
     // Add a vertex and return its index
-    unsigned int addVertex(float x, float y, float z);
-    unsigned int addVertex(const Vertex& v);
+    unsigned int addVertex(double x, double y, double z);
+    unsigned int addVertex(const Point3D& v);
 
     // Add a triangular face by vertex indices
     bool addFace(unsigned int v0, unsigned int v1, unsigned int v2);
 
     // Accessors
-    const std::vector<Vertex>& getVertices() const;
+    const std::vector<Point3D>& getVertices() const;
     const std::vector<Face>& getFaces() const;
 
     std::size_t getVertexCount() const;
@@ -63,13 +63,13 @@ public:
     BoundingBox getBoundingBox() const;
 
     // Compute the surface area of the mesh
-    float getSurfaceArea() const;
+    double getSurfaceArea() const;
 
     // Clear all data
     void clear();
 
 private:
-    std::vector<Vertex> m_vertices;
+    std::vector<Point3D> m_vertices;
     std::vector<Face>   m_faces;
 };
 

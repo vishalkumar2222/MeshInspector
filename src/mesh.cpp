@@ -6,12 +6,12 @@
 
 namespace MeshInspector {
 
-unsigned int Mesh::addVertex(float x, float y, float z) {
+unsigned int Mesh::addVertex(double x, double y, double z) {
     m_vertices.push_back({x, y, z});
     return static_cast<unsigned int>(m_vertices.size() - 1);
 }
 
-unsigned int Mesh::addVertex(const Vertex& v) {
+unsigned int Mesh::addVertex(const Point3D& v) {
     return addVertex(v.x, v.y, v.z);
 }
 
@@ -24,7 +24,7 @@ bool Mesh::addFace(unsigned int v0, unsigned int v1, unsigned int v2) {
     return true;
 }
 
-const std::vector<Vertex>& Mesh::getVertices() const {
+const std::vector<Point3D>& Mesh::getVertices() const {
     return m_vertices;
 }
 
@@ -76,29 +76,29 @@ BoundingBox Mesh::getBoundingBox() const {
     return box;
 }
 
-float Mesh::getSurfaceArea() const {
-    float area = 0.0f;
+double Mesh::getSurfaceArea() const {
+    double area = 0.0f;
 
     for (const auto& face : m_faces) {
-        const Vertex& a = m_vertices[face.v0];
-        const Vertex& b = m_vertices[face.v1];
-        const Vertex& c = m_vertices[face.v2];
+        const Point3D& a = m_vertices[face.v0];
+        const Point3D& b = m_vertices[face.v1];
+        const Point3D& c = m_vertices[face.v2];
 
         // Edge vectors
-        float abX = b.x - a.x;
-        float abY = b.y - a.y;
-        float abZ = b.z - a.z;
+        double abX = b.x - a.x;
+        double abY = b.y - a.y;
+        double abZ = b.z - a.z;
 
-        float acX = c.x - a.x;
-        float acY = c.y - a.y;
-        float acZ = c.z - a.z;
+        double acX = c.x - a.x;
+        double acY = c.y - a.y;
+        double acZ = c.z - a.z;
 
         // Cross product
-        float crossX = abY * acZ - abZ * acY;
-        float crossY = abZ * acX - abX * acZ;
-        float crossZ = abX * acY - abY * acX;
+        double crossX = abY * acZ - abZ * acY;
+        double crossY = abZ * acX - abX * acZ;
+        double crossZ = abX * acY - abY * acX;
 
-        area += 0.5f * std::sqrt(crossX * crossX + crossY * crossY + crossZ * crossZ);
+        area += 0.5 * std::sqrt(crossX * crossX + crossY * crossY + crossZ * crossZ);
     }
 
     return area;
