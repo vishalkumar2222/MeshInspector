@@ -57,11 +57,11 @@ cmake --build build --parallel
 #include "meshinspector/mesh.h"
 
 MeshInspector::Mesh mesh;
-mesh.addVertex(0.0f, 0.0f, 0.0f);
-mesh.addVertex(1.0f, 0.0f, 0.0f);
-mesh.addVertex(0.0f, 1.0f, 0.0f);
+mesh.addVertex(0.0, 0.0, 0.0);
+mesh.addVertex(1.0, 0.0, 0.0);
+mesh.addVertex(0.0, 1.0, 0.0);
 mesh.addFace(0, 1, 2);
 
 auto box  = mesh.getBoundingBox();
-float area = mesh.getSurfaceArea(); // 0.5
+double area = mesh.getSurfaceArea(); // 0.5
 ```
