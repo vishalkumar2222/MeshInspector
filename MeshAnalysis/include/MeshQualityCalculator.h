@@ -1,5 +1,6 @@
 #pragma once
-#include "meshcore/MeshStatistics.h"
+#include "MeshStatistics.h"
+#include "Mesh.h"
 
 namespace meshanalysis {
     class MeshQualityCalculator {

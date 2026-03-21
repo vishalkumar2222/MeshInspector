@@ -1,20 +1,18 @@
-file(GLOB_RECURSE SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
-file(GLOB_RECURSE HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/include/*.hpp)
+file(GLOB_RECURSE HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/include/*.h)
 
 # ─── Library ──────────────────────────────────────────────────────────────────
 
-add_library(MeshCore
-    ${SOURCES}
-    ${HEADERS}
+add_library(MeshCore INTERFACE
+        ${HEADERS}
 )
 
 target_include_directories(MeshCore
-    PUBLIC
+       INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
 
-target_compile_options(MeshCore PRIVATE
+target_compile_options(MeshCore INTERFACE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
 )

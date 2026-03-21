@@ -59,7 +59,7 @@
         struct Cell {
             CellType type = CellType::Unknown;
             std::vector<VertexId> indices;
-            uint32_t original_id = 0;
+            uint32_t originalId = 0;
         };
 
         struct Bounds {
@@ -68,18 +68,11 @@
             bool valid = false;
         };
 
-        class Mesh {
-            public:
-            Mesh(const std::vector<Vertex>& vertices, const std::vector<Cell>& cells, const Bounds& bounds);
-            Mesh();
-            void SetVertices(const std::vector<Vertex>& vertices);
-            void SetCells(const std::vector<Cell>& cells);
-            void SetBounds(const Bounds& bounds);
-            void Clear();
-            bool Empty() const;
-        private:
-            std::vector<Vertex> vertices_;
-            std::vector<Cell> cells_;
-            Bounds bounds_;
+        struct Mesh {
+            std::vector<Vertex> vertices;
+            std::vector<Cell> cells;
+            bool Empty() const {
+                return vertices.empty() || cells.empty();
+            }
         };
     } // meshcore

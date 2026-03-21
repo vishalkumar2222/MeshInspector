@@ -1,0 +1,13 @@
+//
+// Created by pc on 21-03-2026.
+//
+
+#ifndef MESHINSPECTOR_MESHINSPECTORPANEL_H
+#define MESHINSPECTOR_MESHINSPECTORPANEL_H
+
+
+class MeshInspectorPanel {
+};
+
+
+#endif //MESHINSPECTOR_MESHINSPECTORPANEL_H

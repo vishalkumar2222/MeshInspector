@@ -8,7 +8,6 @@ A CMake-based C++ library for storing and inspecting 3D triangle meshes.
 - Validate mesh integrity (all face indices reference existing vertices)
 - Compute axis-aligned bounding boxes
 - Compute surface area
-- Full unit-test coverage via Google Test
 
 ## Project Structure
 

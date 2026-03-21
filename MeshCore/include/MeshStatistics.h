@@ -24,14 +24,18 @@ namespace meshcore {
         bool degenerate = false;
     };
 
+    // struct MeshQualitySummary {
+    //     double minAspectRatio = 0.0;
+    //     double maxAspectRatio = 0.0;
+    //     double avgAspectRatio = 0.0;
+    //
+    //     std::vector<uint32_t> badAspectRatioCells;
+    //     std::vector<uint32_t> degenerateCells;
+    //     std::vector<uint32_t> smallEdgeCells;
+    //
+    // };
+
     struct MeshQualitySummary {
-        double minAspectRatio = 0.0;
-        double maxAspectRatio = 0.0;
-        double avgAspectRatio = 0.0;
-
-        std::vector<uint32_t> badAspectRatioCells;
-        std::vector<uint32_t> degenerateCells;
-        std::vector<uint32_t> smallEdgeCells;
-
+        std::vector<CellQualityInfo> perCell;
     };
 }

@@ -1,6 +1,6 @@
 #pragma once
-#include "meshcore/MeshBuilder.h"
-#include "meshcore/MeshTopology.h"
+#include "MeshBuilder.h"
+#include "MeshTopology.h"
 
 namespace meshanalysis {
     class MeshTopologyBuilder {
