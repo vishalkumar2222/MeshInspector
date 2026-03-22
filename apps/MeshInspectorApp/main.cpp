@@ -3,6 +3,7 @@
 #include "MeshTopologyBuilder.h"
 #include "MeshQualityCalculator.h"
 #include "MeshValidation.h"
+#include "MeshStatisticsCalculator.h"
 
 int main() {
     using namespace meshcore;
@@ -53,6 +54,15 @@ int main() {
     for (const auto& issue : report.issues) {
         std::cout << "- " << issue.message << "\n";
     }
+
+    MeshStatisticsCalculator calculator;
+    MeshStatistics statistics = calculator.Compute(mesh, &topology);
+
+    std::cout << "Computed: " << statistics.minEdgeLength << "\n";
+    std::cout << "Computed: " << statistics.maxEdgeLength << "\n";
+    std::cout << "Vertex Count: " << statistics.vertexCount << "\n";
+    std::cout << "Cell Count: " << statistics.cellCount << "\n";
+
 
     return 0;
 }

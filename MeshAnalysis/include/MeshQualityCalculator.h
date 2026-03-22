@@ -5,8 +5,6 @@
 namespace meshanalysis {
     class MeshQualityCalculator {
     public:
-        meshcore::CellQualityInfo ComputeCellInfo(const meshcore::Mesh& mesh, uint32_t cell_id) const;
-
         meshcore::MeshQualitySummary Compute(const meshcore::Mesh& mesh) const;
     };
 }
