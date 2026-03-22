@@ -147,18 +147,6 @@ namespace {
             if (settings.checkEdgeLength) {
                 if (q.minEdgeLength < settings.minEdgeLength) {
                     std::ostringstream oss;
-                    oss << "Cell " << i << " has edge length " << q.minEdgeLength
-                        << " below minimum threshold " << settings.minEdgeLength << ".";
-                    report.AddIssue(MakeIssue(
-                        ValidationIssueType::EdgeTooSmall,
-                        ValidationSeverity::Warning,
-                        static_cast<uint32_t>(i),
-                        q.minEdgeLength,
-                        settings.minEdgeLength,
-                        oss.str()));
-                }
-                if (q.minEdgeLength < settings.minEdgeLength) {
-                    std::ostringstream oss;
                     oss << "Cell " << i
                         << " has minimum edge length " << q.minEdgeLength
                         << " below allowed threshold " << settings.minEdgeLength << ".";
