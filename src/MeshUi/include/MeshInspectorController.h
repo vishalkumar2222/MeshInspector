@@ -1,13 +1,55 @@
-//
-// Created by pc on 21-03-2026.
-//
+#pragma once
+#include <QObject>
+#include <QString>
+#include <atomic>
+#include <memory>
+#include <vtkPolyData.h>
+#include <vtkSmartPointer.h>
 
-#ifndef MESHINSPECTOR_MESHINSPECTORCONTROLLER_H
-#define MESHINSPECTOR_MESHINSPECTORCONTROLLER_H
+#include "Mesh.h"
+#include "MeshFacts.h"
 
+class QThread;
 
-class MeshInspectorController {
-};
+namespace meshui {
+    // A mesh with everything the window shows about it.
+    struct OpenedMesh {
+        meshcore::Mesh mesh;
+        meshanalysis::MeshFacts facts;
+        vtkSmartPointer<vtkPolyData> surface;
+    };
 
+    // Owns the open mesh and imports files on a background thread. Every signal
+    // reaches the UI on the UI thread.
+    class MeshInspectorController : public QObject {
+        Q_OBJECT
+    public:
+        explicit MeshInspectorController(QObject* parent = nullptr);
+        ~MeshInspectorController() override; // Cancels a running import.
 
-#endif //MESHINSPECTOR_MESHINSPECTORCONTROLLER_H
+        // Does nothing while another import is running.
+        void OpenMesh(const QString& path);
+        void CancelImport();
+
+        [[nodiscard]] bool IsImporting() const { return worker_ != nullptr; }
+        // Null until a mesh has loaded. A failed or cancelled import keeps the last one.
+        [[nodiscard]] const OpenedMesh* Opened() const { return opened_.get(); }
+
+    signals:
+        void ImportStarted(const QString& fileName);
+        void ImportProgress(int percent);
+        void AnalysisStarted();
+        // Exactly one of these follows ImportStarted.
+        void MeshLoaded(const QString& fileName);
+        void ImportCancelled();
+        void ImportFailed(const QString& fileName, const QString& reason);
+
+    private:
+        // opened is null if the import failed or was cancelled.
+        void FinishImport(const QString& fileName, const QString& error, std::shared_ptr<OpenedMesh> opened);
+
+        std::shared_ptr<OpenedMesh> opened_;
+        std::unique_ptr<QThread> worker_;
+        std::atomic<bool> cancel_{false};
+    };
+}

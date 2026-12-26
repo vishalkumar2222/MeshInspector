@@ -1,8 +1,12 @@
-//
-// Created by pc on 21-03-2026.
-//
+#pragma once
+#include <vtkSmartPointer.h>
 
-#ifndef MESHINSPECTOR_VTKMESHADAPTER_H
-#define MESHINSPECTOR_VTKMESHADAPTER_H
+#include "Mesh.h"
 
-#endif //MESHINSPECTOR_VTKMESHADAPTER_H
+class vtkPolyData;
+
+namespace meshrendering {
+    // Copies the surface cells and lines of a mesh into VTK. Solid cells are
+    // skipped. Every cell index must refer to an existing vertex.
+    [[nodiscard]] vtkSmartPointer<vtkPolyData> ToPolyData(const meshcore::Mesh& mesh);
+}

@@ -1,8 +1,14 @@
-//
-// Created by pc on 21-03-2026.
-//
+#pragma once
+#include <filesystem>
 
-#ifndef MESHINSPECTOR_STLIMPORTER_H
-#define MESHINSPECTOR_STLIMPORTER_H
+#include "MeshImport.h"
 
-#endif //MESHINSPECTOR_STLIMPORTER_H
+namespace meshio {
+    // Reads binary and text STL files. Corners at exactly the same position
+    // become one vertex, so neighbouring triangles share edges.
+    class StlImporter {
+    public:
+        [[nodiscard]] ImportResult Import(const std::filesystem::path& path,
+                                          const ProgressCallback& progress = {}) const;
+    };
+}

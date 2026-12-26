@@ -3,9 +3,9 @@
 A C++17 desktop application for inspecting 3D meshes, and the base for GPU-based
 clipping. The UI uses Qt 6 and rendering uses VTK 9.7.
 
-The window layout is in place, with a placeholder cube in the 3D view. The
-controls are not connected to the scene: clipping, display options, view
-directions and mesh import are not implemented yet.
+The application opens STL files in the background with a progress bar, draws the
+mesh and shows its main facts. Clipping, the display options, the view direction
+buttons and Nastran import are not implemented yet.
 
 ## Project structure
 
@@ -17,11 +17,12 @@ MeshInspector/
 ├── src/
 │   ├── MeshCore/            # Mesh data structures (no dependencies)
 │   ├── MeshAnalysis/        # Topology, quality, statistics, validation
-│   ├── MeshIo/              # STL / Nastran importers (stubs)
+│   ├── MeshIo/              # STL importer; Nastran importer (stub)
 │   ├── MeshRendering/       # VTK code, no Qt; GPU clipping belongs here
 │   └── MeshUi/              # Qt widgets and main window
 ├── apps/MeshInspector/      # The application
-└── examples/AnalysisDemo/   # Console demo of MeshAnalysis
+├── examples/AnalysisDemo/   # Console demo of MeshAnalysis
+└── tests/                   # Unit tests
 ```
 
 ## Requirements
@@ -43,8 +44,14 @@ cmake --build --preset release
 
 The build copies the Qt and VTK DLLs next to the executable.
 
+Run the tests with:
+
+```powershell
+ctest --preset release
+```
+
 To debug, use the `relwithdebinfo` build preset. The installed VTK has Release
 libraries only, so a Debug build of the GUI is rejected at configure time.
 
-To build only the core libraries and the console demo, without Qt or VTK, pass
+To build only the core libraries, tests and the console demo, without Qt or VTK, pass
 `-DMESHINSPECTOR_BUILD_GUI=OFF`. CI does this.

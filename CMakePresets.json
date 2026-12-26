@@ -17,5 +17,13 @@
   "buildPresets": [
     { "name": "release", "configurePreset": "default", "configuration": "Release" },
     { "name": "relwithdebinfo", "configurePreset": "default", "configuration": "RelWithDebInfo" }
+  ],
+  "testPresets": [
+    {
+      "name": "release",
+      "configurePreset": "default",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    }
   ]
 }

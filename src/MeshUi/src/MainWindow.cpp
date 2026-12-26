@@ -2,9 +2,11 @@
 
 #include <QButtonGroup>
 #include <QFile>
+#include <QFileDialog>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QVTKOpenGLNativeWidget.h>
@@ -12,14 +14,16 @@
 #include <vtkAxesActor.h>
 #include <vtkCamera.h>
 #include <vtkCaptionActor2D.h>
-#include <vtkCubeSource.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkOrientationMarkerWidget.h>
+#include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
 #include <vtkRenderer.h>
 #include <vtkTextProperty.h>
 
+#include "ImportBar.h"
+#include "MeshInspectorController.h"
 #include "MeshInspectorPanel.h"
 
 namespace meshui {
@@ -43,6 +47,9 @@ namespace meshui {
 
         panel_ = new MeshInspectorPanel;
 
+        importBar_ = new ImportBar;
+        controller_ = new MeshInspectorController(this);
+
         auto* body = new QHBoxLayout;
         body->setSpacing(0);
         body->addWidget(view_, 1);
@@ -53,13 +60,15 @@ namespace meshui {
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
         layout->addWidget(CreateHeader());
+        layout->addWidget(importBar_);
         layout->addLayout(body, 1);
         setCentralWidget(central);
 
         renderer_->SetBackground(0.902, 0.918, 0.937); // #e6eaef
         renderWindow_->AddRenderer(renderer_);
 
-        AddPlaceholderScene();
+        ConnectImport();
+        AddMeshActor();
         AddAxes();
         view_->setFocus();
     }
@@ -71,13 +80,15 @@ namespace meshui {
         logo->setPixmap(QIcon(":/icons/logo.svg").pixmap(QSize(26, 26), devicePixelRatioF()));
         auto* title = new QLabel(tr("Mesh Inspector"));
         title->setObjectName("appTitle");
-        auto* meshName = new QLabel(tr("No mesh loaded"));
-        meshName->setObjectName("meshName");
+        meshName_ = new QLabel(tr("No mesh loaded"));
+        meshName_->setObjectName("meshName");
+        meshName_->setTextFormat(Qt::PlainText);
 
-        auto* open = new QPushButton(QIcon(":/icons/open.svg"), tr("Open mesh"));
-        open->setObjectName("openButton");
-        open->setIconSize({22, 16});
-        open->setFocusPolicy(Qt::TabFocus);
+        open_ = new QPushButton(QIcon(":/icons/open.svg"), tr("Open mesh"));
+        open_->setObjectName("openButton");
+        open_->setIconSize({22, 16});
+        open_->setFocusPolicy(Qt::TabFocus);
+        connect(open_, &QPushButton::clicked, this, &MainWindow::ChooseMesh);
 
         auto* header = new QFrame;
         header->setObjectName("header");
@@ -87,8 +98,8 @@ namespace meshui {
         layout->addWidget(logo);
         layout->addWidget(title);
         layout->addSpacing(18);
-        layout->addWidget(meshName, 1);
-        layout->addWidget(open);
+        layout->addWidget(meshName_, 1);
+        layout->addWidget(open_);
         return header;
     }
 
@@ -110,6 +121,49 @@ namespace meshui {
         }
         group->buttons().first()->setChecked(true);
         return bar;
+    }
+
+    void MainWindow::ConnectImport() {
+        using Controller = MeshInspectorController;
+        const auto finish = [this] {
+            importBar_->Finish();
+            open_->setEnabled(true);
+        };
+
+        connect(importBar_, &ImportBar::CancelClicked, controller_, &Controller::CancelImport);
+        connect(controller_, &Controller::ImportProgress, importBar_, &ImportBar::SetPercent);
+        connect(controller_, &Controller::AnalysisStarted, importBar_, &ImportBar::ShowAnalysing);
+        connect(controller_, &Controller::ImportStarted, this, [this](const QString& fileName) {
+            open_->setEnabled(false);
+            importBar_->Start(fileName);
+        });
+        connect(controller_, &Controller::ImportCancelled, this, finish);
+
+        connect(controller_, &Controller::MeshLoaded, this, [this, finish](const QString& fileName) {
+            finish();
+            meshName_->setText(fileName);
+            panel_->ShowFacts(controller_->Opened()->facts);
+            ShowMesh(controller_->Opened()->surface);
+        });
+
+        connect(controller_, &Controller::ImportFailed, this,
+                [this, finish](const QString& fileName, const QString& reason) {
+                    finish();
+                    auto* message = new QMessageBox(QMessageBox::Warning, tr("Open mesh"),
+                                                    tr("%1 could not be opened.").arg(fileName),
+                                                    QMessageBox::Ok, this);
+                    message->setTextFormat(Qt::PlainText);
+                    message->setInformativeText(reason);
+                    message->setAttribute(Qt::WA_DeleteOnClose);
+                    message->open();
+                });
+    }
+
+    void MainWindow::ChooseMesh() {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Open mesh"), {}, tr("STL files (*.stl)"));
+        if (!path.isEmpty()) {
+            controller_->OpenMesh(path);
+        }
     }
 
     void MainWindow::AddAxes() {
@@ -137,26 +191,33 @@ namespace meshui {
         axes_->InteractiveOff();
     }
 
-    // Shows that Qt and VTK work together; replace once meshes can be loaded.
-    void MainWindow::AddPlaceholderScene() {
-        vtkNew<vtkCubeSource> cube;
-        vtkNew<vtkPolyDataMapper> mapper;
-        mapper->SetInputConnection(cube->GetOutputPort());
+    void MainWindow::AddMeshActor() {
+        vtkNew<vtkPolyData> empty;
+        meshMapper_->SetInputData(empty);
 
         vtkNew<vtkActor> actor;
-        actor->SetMapper(mapper);
+        actor->SetMapper(meshMapper_);
         actor->GetProperty()->SetColor(0.78, 0.82, 0.87);
         actor->GetProperty()->SetAmbient(0.35);
+        actor->GetProperty()->SetDiffuse(0.65);
         actor->GetProperty()->SetEdgeColor(0.365, 0.408, 0.471);
         actor->GetProperty()->EdgeVisibilityOn();
         renderer_->AddActor(actor);
+        SetIsometricView();
+    }
 
-        // Isometric view with Z up, as in the design.
+    void MainWindow::ShowMesh(vtkPolyData* surface) {
+        meshMapper_->SetInputData(surface);
+        SetIsometricView();
+        renderWindow_->Render();
+    }
+
+    // Looks at the whole mesh from the front right, with Z up.
+    void MainWindow::SetIsometricView() {
         auto* camera = renderer_->GetActiveCamera();
         camera->SetPosition(0.72, 0.51, 0.47);
         camera->SetFocalPoint(0.0, 0.0, 0.0);
         camera->SetViewUp(0.0, 0.0, 1.0);
         renderer_->ResetCamera();
-        camera->Zoom(0.8);
     }
 }

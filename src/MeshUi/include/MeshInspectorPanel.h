@@ -3,7 +3,12 @@
 #include <array>
 
 class QCheckBox;
+class QLabel;
 class QVBoxLayout;
+
+namespace meshanalysis {
+    struct MeshFacts;
+}
 
 namespace meshui {
     class ClipPlaneControl;
@@ -17,6 +22,9 @@ namespace meshui {
         // axis: 0 = X, 1 = Y, 2 = Z.
         [[nodiscard]] ClipPlaneControl* ClipPlane(int axis) const { return planes_[axis]; }
 
+        // Fills in the Mesh section and fits the clip sliders to the mesh.
+        void ShowFacts(const meshanalysis::MeshFacts& facts);
+
     signals:
         void ClipPlaneChanged(int axis);
         void FillCutSurfaceToggled(bool on);
@@ -29,5 +37,6 @@ namespace meshui {
         void ResetPlanes();
 
         std::array<ClipPlaneControl*, 3> planes_{};
+        std::array<QLabel*, 6> values_{};
     };
 }

@@ -16,8 +16,19 @@ QPushButton:focus { border-color: #2b50e0; }
 
 #openButton { background: #1b2029; color: #ffffff; }
 #openButton:hover { background: #333b48; }
-#resetButton { background: transparent; color: #59616e; padding: 0 10px; }
-#resetButton:hover { background: #f0f2f5; }
+#openButton:disabled { background: #a3aab5; }
+#resetButton, #cancelButton { background: transparent; color: #59616e; padding: 0 10px; }
+#resetButton:hover, #cancelButton:hover { background: #f0f2f5; }
+#cancelButton:disabled { color: #a3aab5; }
+
+#importBar { background: #ffffff; border-bottom: 1px solid #dfe3e9; }
+#importPercent { color: #59616e; }
+QProgressBar { min-height: 6px; max-height: 6px; border: none; border-radius: 3px; background: #dfe3e9; }
+QProgressBar::chunk { border-radius: 3px; background: #1b2029; }
+
+QMessageBox { background: #ffffff; }
+QMessageBox QPushButton { background: #1b2029; color: #ffffff; min-width: 64px; }
+QToolTip { background: #ffffff; border: 1px solid #dfe3e9; padding: 4px; }
 
 #viewBar { background: #ffffff; border: 1px solid #dfe3e9; border-radius: 14px; }
 #viewBar QPushButton { background: #ffffff; }

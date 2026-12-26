@@ -26,6 +26,7 @@ namespace meshui {
 
     private:
         void Refresh();
+        [[nodiscard]] int Decimals() const;
 
         double min_ = -0.5;
         double max_ = 0.5;

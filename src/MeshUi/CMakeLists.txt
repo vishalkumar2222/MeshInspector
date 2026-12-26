@@ -1,9 +1,11 @@
 add_library(MeshUi STATIC
         include/ClipPlaneControl.h
+        include/ImportBar.h
         include/MainWindow.h
         include/MeshInspectorController.h
         include/MeshInspectorPanel.h
         src/ClipPlaneControl.cpp
+        src/ImportBar.cpp
         src/MainWindow.cpp
         src/MeshInspectorController.cpp
         src/MeshInspectorPanel.cpp
@@ -25,6 +27,8 @@ target_include_directories(MeshUi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 target_link_libraries(MeshUi
         PUBLIC
+        MeshAnalysis
+        MeshIo
         MeshRendering
         Qt6::Widgets
         Qt6::OpenGLWidgets

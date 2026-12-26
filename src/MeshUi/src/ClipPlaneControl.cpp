@@ -8,6 +8,8 @@
 #include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <cmath>
 
 namespace meshui {
 
@@ -86,9 +88,15 @@ namespace meshui {
 
     bool ClipPlaneControl::IsFlipped() const { return flip_->isChecked(); }
 
+    // Enough decimals to see one slider step, whatever the mesh size.
+    int ClipPlaneControl::Decimals() const {
+        const double range = max_ - min_;
+        return range > 0.0 ? std::clamp(3 - static_cast<int>(std::floor(std::log10(range))), 0, 9) : 3;
+    }
+
     void ClipPlaneControl::Refresh() {
         const bool on = IsEnabledPlane();
-        value_->setText(on ? QString::number(Position(), 'f', 2) : tr("Off"));
+        value_->setText(on ? QString::number(Position(), 'f', Decimals()) : tr("Off"));
         flip_->setEnabled(on);
         slider_->setEnabled(on);
         slider_->update();

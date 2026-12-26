@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(MESHINSPECTOR_BUILD_GUI "Build the Qt/VTK application" ON)
 option(MESHINSPECTOR_BUILD_EXAMPLES "Build the console examples" ON)
+option(MESHINSPECTOR_BUILD_TESTS "Build the unit tests" ON)
 
 # Keep every executable and its DLLs in one folder.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -23,4 +24,9 @@ endif ()
 
 if (MESHINSPECTOR_BUILD_EXAMPLES)
     add_subdirectory(examples)
+endif ()
+
+if (MESHINSPECTOR_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif ()

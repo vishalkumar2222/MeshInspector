@@ -3,10 +3,12 @@
 #include <QCheckBox>
 #include <QGridLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QPushButton>
 #include <QVBoxLayout>
 
 #include "ClipPlaneControl.h"
+#include "MeshFacts.h"
 
 namespace meshui {
 
@@ -82,19 +84,45 @@ namespace meshui {
         layout->addLayout(section);
     }
 
-    // The values stay as dashes until mesh loading is implemented.
+    // The values stay as dashes until a mesh is open.
     void MeshInspectorPanel::AddMeshSection(QVBoxLayout* layout) {
         auto* section = new QGridLayout;
         section->setVerticalSpacing(8);
         section->addWidget(MakeLabel(tr("Mesh"), "sectionTitle"), 0, 0, 1, 2);
 
-        const QStringList names = {tr("Vertices"), tr("Cells"), tr("Edges"),
-                                   tr("Size"), tr("Boundary edges"), tr("Max aspect ratio")};
-        for (int i = 0; i < names.size(); ++i) {
+        // Same order as in ShowFacts.
+        const std::array<QString, 6> names = {tr("Vertices"), tr("Cells"), tr("Edges"),
+                                              tr("Size"), tr("Boundary edges"), tr("Max aspect ratio")};
+        for (int i = 0; i < static_cast<int>(names.size()); ++i) {
             section->addWidget(MakeLabel(names[i], "statName"), i + 1, 0);
-            section->addWidget(MakeLabel(QStringLiteral("\u2013"), "statValue"), i + 1, 1, Qt::AlignRight);
+            values_[i] = MakeLabel(QStringLiteral("\u2013"), "statValue");
+            section->addWidget(values_[i], i + 1, 1, Qt::AlignRight);
         }
         layout->addLayout(section);
+    }
+
+    void MeshInspectorPanel::ShowFacts(const meshanalysis::MeshFacts& facts) {
+        const QLocale locale;
+        const auto count = [&locale](size_t value) { return locale.toString(static_cast<qulonglong>(value)); };
+        const auto number = [&locale](double value) { return locale.toString(value, 'g', 5); };
+
+        const auto& stats = facts.statistics;
+        const auto size = stats.Extents();
+        const std::array<QString, 6> texts = {
+            count(stats.vertexCount),
+            count(stats.cellCount),
+            count(stats.totalEdgeCount),
+            QStringLiteral("%1 \u00d7 %2 \u00d7 %3").arg(number(size.x), number(size.y), number(size.z)),
+            count(facts.boundaryEdgeCount),
+            number(facts.maxAspectRatio)};
+        for (size_t i = 0; i < texts.size(); ++i) {
+            values_[i]->setText(texts[i]);
+        }
+
+        const auto& bounds = stats.bounds;
+        planes_[0]->SetRange(bounds.min.x, bounds.max.x);
+        planes_[1]->SetRange(bounds.min.y, bounds.max.y);
+        planes_[2]->SetRange(bounds.min.z, bounds.max.z);
     }
 
     void MeshInspectorPanel::ResetPlanes() {
