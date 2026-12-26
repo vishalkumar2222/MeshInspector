@@ -1,4 +1,5 @@
-add_executable(MeshInspector main.cpp)
+# WIN32: no console window next to the application.
+add_executable(MeshInspector WIN32 main.cpp)
 target_link_libraries(MeshInspector PRIVATE MeshUi)
 
 # Registers VTK's OpenGL and interaction factories.

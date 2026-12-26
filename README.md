@@ -27,6 +27,7 @@ MeshInspector/
 │   ├── MeshRendering/       # VTK code, no Qt; GPU clipping belongs here
 │   └── MeshUi/              # Qt widgets and main window
 ├── apps/MeshInspector/      # The application
+├── packaging/               # Makes the download for a release
 ├── examples/AnalysisDemo/   # Console demo of MeshAnalysis
 └── tests/                   # Unit tests
 ```
@@ -55,6 +56,16 @@ Run the tests with:
 ```powershell
 ctest --preset release
 ```
+
+To make a download for people without Qt or VTK, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\package.ps1 -Version 0.1.0
+```
+
+It writes a zip for a GitHub release and the files for a public repository to
+`build\release`. Neither contains source code. If you change the Qt or VTK version,
+update `packaging/THIRD-PARTY-NOTICES.txt` too.
 
 To debug, use the `relwithdebinfo` build preset. The installed VTK has Release
 libraries only, so a Debug build of the GUI is rejected at configure time.

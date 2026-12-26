@@ -1,0 +1,20 @@
+Mesh Inspector uses the software below. The full license texts are in the
+"licenses" folder of the download.
+
+Qt 6.13.0-beta1
+  Copyright (C) The Qt Company Ltd. and other contributors.
+  Used under the GNU Lesser General Public License, version 3 (LGPL-3.0).
+  See licenses/Qt/LICENSE. The .spdx files list the parts of Qt and their licenses.
+  Qt is used unmodified and as separate DLLs. You may replace them with your own
+  compatible build of Qt, and may modify them and debug such modifications.
+  Source code: https://download.qt.io/development_releases/qt/6.13/6.13.0-beta1/
+
+VTK 9.7.3, the Visualization Toolkit
+  Copyright (c) 1993-2015 Ken Martin, Will Schroeder, Bill Lorensen.
+  Used under the BSD 3-Clause License. See licenses/VTK/Copyright.txt.
+  The other folders in licenses/VTK cover the libraries that come with VTK.
+  Source code: https://gitlab.kitware.com/vtk/vtk/-/tags/v9.7.3
+
+Microsoft Visual C++ Runtime
+  Copyright (c) Microsoft Corporation. Redistributed under the Visual Studio
+  license terms.
