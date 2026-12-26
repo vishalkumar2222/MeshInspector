@@ -18,6 +18,7 @@ namespace meshui {
         meshcore::Mesh mesh;
         meshanalysis::MeshFacts facts;
         vtkSmartPointer<vtkPolyData> surface;
+        double enclosedVolume = 0.0; // Zero if the surface is not closed.
         QStringList warnings; // What the import left out.
     };
 

@@ -57,6 +57,7 @@ namespace meshui {
                     opened->facts = meshanalysis::ComputeMeshFacts(opened->mesh);
                     if (!cancel_) {
                         opened->surface = meshrendering::ToPolyData(opened->mesh);
+                        opened->enclosedVolume = meshrendering::EnclosedVolume(opened->surface);
                     }
                 }
             } catch (const std::bad_alloc&) {

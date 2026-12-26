@@ -5,8 +5,8 @@ clipping. The UI uses Qt 6 and rendering uses VTK 9.7.
 
 The application opens STL and Nastran files in the background with a progress bar, draws the
 mesh and shows its main facts. Mesh edges can be turned on and off, and
-buttons show the mesh from the front, right, top or an isometric direction. Clipping and
-filling the cut surface are not implemented yet.
+buttons show the mesh from the front, right, top or an isometric direction. X, Y and Z
+planes clip the mesh on the GPU, and the cut can be filled if the mesh is closed.
 
 From Nastran files (`.nas`, `.bdf`, `.dat`) it reads `GRID` points and `CTRIA3`,
 `CQUAD4`, `CTETRA`, `CHEXA`, `CPENTA` and `CPYRAM` elements. Local coordinate

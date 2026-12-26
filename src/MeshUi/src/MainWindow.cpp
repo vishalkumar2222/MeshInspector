@@ -11,6 +11,7 @@
 #include <QVBoxLayout>
 #include <utility>
 
+#include "ClipPlaneControl.h"
 #include "ImportBar.h"
 #include "MeshInspectorController.h"
 #include "MeshInspectorPanel.h"
@@ -56,6 +57,12 @@ namespace meshui {
 
         connect(panel_, &MeshInspectorPanel::ShowEdgesToggled, this,
                 [this](bool on) { renderer_->SetEdgesVisible(on); });
+        connect(panel_, &MeshInspectorPanel::FillCutSurfaceToggled, this,
+                [this](bool on) { renderer_->SetCutFilled(on); });
+        connect(panel_, &MeshInspectorPanel::ClipPlaneChanged, this, [this](int axis) {
+            const auto* plane = panel_->ClipPlane(axis);
+            renderer_->SetClipPlane(axis, plane->IsEnabledPlane(), plane->Position(), plane->IsFlipped());
+        });
         ConnectImport();
         view->setFocus();
     }
@@ -136,8 +143,8 @@ namespace meshui {
         connect(controller_, &Controller::MeshLoaded, this, [this, finish](const QString& fileName) {
             finish();
             meshName_->setText(fileName);
-            panel_->ShowFacts(controller_->Opened()->facts);
-            renderer_->ShowMesh(controller_->Opened()->surface);
+            renderer_->ShowMesh(controller_->Opened()->surface, controller_->Opened()->enclosedVolume);
+            panel_->ShowFacts(controller_->Opened()->facts); // Also moves the clip planes to the new mesh.
 
             const QStringList& warnings = controller_->Opened()->warnings;
             if (!warnings.isEmpty()) {
