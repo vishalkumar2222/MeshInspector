@@ -53,6 +53,8 @@ namespace meshui {
         layout->addLayout(body, 1);
         setCentralWidget(central);
 
+        connect(panel_, &MeshInspectorPanel::ShowEdgesToggled, this,
+                [this](bool on) { renderer_->SetEdgesVisible(on); });
         ConnectImport();
         view->setFocus();
     }

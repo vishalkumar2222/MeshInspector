@@ -3,6 +3,7 @@
 
 class QVTKOpenGLNativeWidget;
 class QWidget;
+class vtkActor;
 class vtkGenericOpenGLRenderWindow;
 class vtkOrientationMarkerWidget;
 class vtkPolyData;
@@ -23,6 +24,8 @@ namespace meshui {
         [[nodiscard]] QWidget* Widget() const;
         // Replaces the shown mesh and fits it in the view.
         void ShowMesh(vtkPolyData* surface);
+        // Also applies to meshes shown later.
+        void SetEdgesVisible(bool visible);
 
     private:
         void AddAxes();
@@ -32,6 +35,7 @@ namespace meshui {
         vtkNew<vtkGenericOpenGLRenderWindow> renderWindow_;
         vtkNew<vtkRenderer> renderer_;
         vtkNew<vtkPolyDataMapper> meshMapper_;
+        vtkNew<vtkActor> meshActor_;
         vtkNew<vtkOrientationMarkerWidget> axes_;
         QVTKOpenGLNativeWidget* view_ = nullptr;
     };

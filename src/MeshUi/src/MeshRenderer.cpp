@@ -56,20 +56,25 @@ namespace meshui {
         vtkNew<vtkPolyData> empty;
         meshMapper_->SetInputData(empty);
 
-        vtkNew<vtkActor> actor;
-        actor->SetMapper(meshMapper_);
-        actor->GetProperty()->SetColor(0.78, 0.82, 0.87);
-        actor->GetProperty()->SetAmbient(0.35);
-        actor->GetProperty()->SetDiffuse(0.65);
-        actor->GetProperty()->SetEdgeColor(0.365, 0.408, 0.471);
-        actor->GetProperty()->EdgeVisibilityOn();
-        renderer_->AddActor(actor);
+        meshActor_->SetMapper(meshMapper_);
+        auto* property = meshActor_->GetProperty();
+        property->SetColor(0.78, 0.82, 0.87);
+        property->SetAmbient(0.35);
+        property->SetDiffuse(0.65);
+        property->SetEdgeColor(0.365, 0.408, 0.471);
+        property->EdgeVisibilityOn();
+        renderer_->AddActor(meshActor_);
         SetIsometricView();
     }
 
     void MeshRenderer::ShowMesh(vtkPolyData* surface) {
         meshMapper_->SetInputData(surface);
         SetIsometricView();
+        renderWindow_->Render();
+    }
+
+    void MeshRenderer::SetEdgesVisible(bool visible) {
+        meshActor_->GetProperty()->SetEdgeVisibility(visible);
         renderWindow_->Render();
     }
 
