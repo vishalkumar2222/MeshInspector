@@ -1,66 +1,49 @@
 # MeshInspector
 
-A CMake-based C++ library for storing and inspecting 3D triangle meshes.
+A C++17 desktop application for inspecting 3D meshes, and the base for GPU-based
+clipping. The UI uses Qt 6 and rendering uses VTK 9.7.
 
-## Features
+The window currently shows a placeholder cube. Clipping and mesh import are not
+implemented yet.
 
-- Add and query vertices and triangular faces
-- Validate mesh integrity (all face indices reference existing vertices)
-- Compute axis-aligned bounding boxes
-- Compute surface area
-
-## Project Structure
+## Project structure
 
 ```
 MeshInspector/
-├── CMakeLists.txt          # Root build configuration
-├── include/
-│   └── meshinspector/
-│       └── mesh.h          # Public library API
+├── CMakeLists.txt
+├── CMakePresets.json        # Qt and VTK locations, generator
+├── cmake/Dependencies.cmake # find_package for Qt and VTK
 ├── src/
-│   └── mesh.cpp            # Library implementation
-└── tests/
-    ├── CMakeLists.txt      # Test build configuration
-    └── test_mesh.cpp       # Google Test unit tests
+│   ├── MeshCore/            # Mesh data structures (no dependencies)
+│   ├── MeshAnalysis/        # Topology, quality, statistics, validation
+│   ├── MeshIo/              # STL / Nastran importers (stubs)
+│   ├── MeshRendering/       # VTK code, no Qt; GPU clipping belongs here
+│   └── MeshUi/              # Qt widgets and main window
+├── apps/MeshInspector/      # The application
+└── examples/AnalysisDemo/   # Console demo of MeshAnalysis
 ```
 
 ## Requirements
 
-- CMake 3.14 or newer
-- A C++17-compatible compiler (GCC, Clang, MSVC)
-- Internet access during the first build (Google Test is fetched automatically via `FetchContent`)
+- Visual Studio 2026 (MSVC x64) and CMake 4.2 or newer for the preset
+- Qt 6 with Widgets and OpenGLWidgets
+- VTK 9.7 built with Qt support (`GUISupportQt`)
 
-## Build
+If Qt or VTK is installed elsewhere, change `Qt6_DIR` and `VTK_DIR` in
+`CMakePresets.json`.
 
-```bash
-# Configure
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+## Build and run
 
-# Build library + tests
-cmake --build build --parallel
-
-# Run tests
-cd build && ctest --output-on-failure
+```powershell
+cmake --preset default
+cmake --build --preset release
+.\build\bin\Release\MeshInspector.exe
 ```
 
-To build **without** tests:
+The build copies the Qt and VTK DLLs next to the executable.
 
-```bash
-cmake -B build -DMESHINSPECTOR_BUILD_TESTS=OFF
-cmake --build build --parallel
-```
+To debug, use the `relwithdebinfo` build preset. The installed VTK has Release
+libraries only, so a Debug build of the GUI is rejected at configure time.
 
-## Quick Example
-
-```cpp
-#include "meshinspector/mesh.h"
-
-MeshInspector::Mesh mesh;
-mesh.addVertex(0.0, 0.0, 0.0);
-mesh.addVertex(1.0, 0.0, 0.0);
-mesh.addVertex(0.0, 1.0, 0.0);
-mesh.addFace(0, 1, 2);
-
-auto box  = mesh.getBoundingBox();
-double area = mesh.getSurfaceArea(); // 0.5
-```
+To build only the core libraries and the console demo, without Qt or VTK, pass
+`-DMESHINSPECTOR_BUILD_GUI=OFF`. CI does this.

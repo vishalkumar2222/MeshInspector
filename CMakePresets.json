@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Qt 6.13 + VTK 9.7 (MSVC x64)",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "Qt6_DIR": "C:/Qt/6.13.0/msvc2022_64/lib/cmake/Qt6",
+        "VTK_DIR": "D:/DownloadedCode/VTK_Install/lib/cmake/vtk-9.7"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "default", "configuration": "Release" },
+    { "name": "relwithdebinfo", "configurePreset": "default", "configuration": "RelWithDebInfo" }
+  ]
+}

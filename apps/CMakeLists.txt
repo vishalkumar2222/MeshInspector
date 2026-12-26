@@ -1,1 +1,1 @@
-add_subdirectory(MeshInspectorApp)
+add_subdirectory(MeshInspector)

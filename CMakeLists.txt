@@ -1,11 +1,26 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.21)
 project(MeshInspector VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_subdirectory(MeshAdapters)
-add_subdirectory(apps)
-add_subdirectory(MeshCore)
-add_subdirectory(MeshAnalysis)
+option(MESHINSPECTOR_BUILD_GUI "Build the Qt/VTK application" ON)
+option(MESHINSPECTOR_BUILD_EXAMPLES "Build the console examples" ON)
+
+# Keep every executable and its DLLs in one folder.
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+if (MESHINSPECTOR_BUILD_GUI)
+    include(cmake/Dependencies.cmake)
+endif ()
+
+add_subdirectory(src)
+
+if (MESHINSPECTOR_BUILD_GUI)
+    add_subdirectory(apps)
+endif ()
+
+if (MESHINSPECTOR_BUILD_EXAMPLES)
+    add_subdirectory(examples)
+endif ()
