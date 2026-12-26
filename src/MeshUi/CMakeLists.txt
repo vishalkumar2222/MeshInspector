@@ -4,11 +4,13 @@ add_library(MeshUi STATIC
         include/MainWindow.h
         include/MeshInspectorController.h
         include/MeshInspectorPanel.h
+        include/MeshRenderer.h
         src/ClipPlaneControl.cpp
         src/ImportBar.cpp
         src/MainWindow.cpp
         src/MeshInspectorController.cpp
         src/MeshInspectorPanel.cpp
+        src/MeshRenderer.cpp
 )
 
 set_target_properties(MeshUi PROPERTIES AUTOMOC ON)

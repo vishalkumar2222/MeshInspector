@@ -9,22 +9,11 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
-#include <QVTKOpenGLNativeWidget.h>
-#include <vtkActor.h>
-#include <vtkAxesActor.h>
-#include <vtkCamera.h>
-#include <vtkCaptionActor2D.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-#include <vtkOrientationMarkerWidget.h>
-#include <vtkPolyData.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkProperty.h>
-#include <vtkRenderer.h>
-#include <vtkTextProperty.h>
 
 #include "ImportBar.h"
 #include "MeshInspectorController.h"
 #include "MeshInspectorPanel.h"
+#include "MeshRenderer.h"
 
 namespace meshui {
 
@@ -39,9 +28,9 @@ namespace meshui {
             setStyleSheet(QString::fromUtf8(style.readAll()));
         }
 
-        view_ = new QVTKOpenGLNativeWidget;
-        view_->setRenderWindow(renderWindow_);
-        auto* overlay = new QVBoxLayout(view_);
+        renderer_ = std::make_unique<MeshRenderer>(this);
+        QWidget* view = renderer_->Widget();
+        auto* overlay = new QVBoxLayout(view);
         overlay->setContentsMargins(20, 20, 20, 20);
         overlay->addWidget(CreateViewBar(), 0, Qt::AlignTop | Qt::AlignHCenter);
 
@@ -52,7 +41,7 @@ namespace meshui {
 
         auto* body = new QHBoxLayout;
         body->setSpacing(0);
-        body->addWidget(view_, 1);
+        body->addWidget(view, 1);
         body->addWidget(panel_);
 
         auto* central = new QWidget;
@@ -64,13 +53,8 @@ namespace meshui {
         layout->addLayout(body, 1);
         setCentralWidget(central);
 
-        renderer_->SetBackground(0.902, 0.918, 0.937); // #e6eaef
-        renderWindow_->AddRenderer(renderer_);
-
         ConnectImport();
-        AddMeshActor();
-        AddAxes();
-        view_->setFocus();
+        view->setFocus();
     }
 
     MainWindow::~MainWindow() = default;
@@ -143,7 +127,7 @@ namespace meshui {
             finish();
             meshName_->setText(fileName);
             panel_->ShowFacts(controller_->Opened()->facts);
-            ShowMesh(controller_->Opened()->surface);
+            renderer_->ShowMesh(controller_->Opened()->surface);
 
             const QStringList& warnings = controller_->Opened()->warnings;
             if (!warnings.isEmpty()) {
@@ -175,60 +159,5 @@ namespace meshui {
         if (!path.isEmpty()) {
             controller_->OpenMesh(path);
         }
-    }
-
-    void MainWindow::AddAxes() {
-        vtkNew<vtkAxesActor> axes;
-        axes->SetCylinderRadius(0.03);
-        axes->SetConeRadius(0.0);
-        axes->SetShaftTypeToCylinder();
-        for (auto* shaft : {axes->GetXAxisShaftProperty(), axes->GetYAxisShaftProperty(),
-                            axes->GetZAxisShaftProperty()}) {
-            shaft->SetColor(0.106, 0.125, 0.161); // #1b2029
-        }
-        for (auto* caption : {axes->GetXAxisCaptionActor2D(), axes->GetYAxisCaptionActor2D(),
-                              axes->GetZAxisCaptionActor2D()}) {
-            auto* text = caption->GetCaptionTextProperty();
-            text->SetColor(0.106, 0.125, 0.161);
-            text->ItalicOff();
-            text->ShadowOff();
-            text->BoldOn();
-        }
-
-        axes_->SetOrientationMarker(axes);
-        axes_->SetInteractor(renderWindow_->GetInteractor());
-        axes_->SetViewport(0.0, 0.76, 0.14, 0.94);
-        axes_->EnabledOn();
-        axes_->InteractiveOff();
-    }
-
-    void MainWindow::AddMeshActor() {
-        vtkNew<vtkPolyData> empty;
-        meshMapper_->SetInputData(empty);
-
-        vtkNew<vtkActor> actor;
-        actor->SetMapper(meshMapper_);
-        actor->GetProperty()->SetColor(0.78, 0.82, 0.87);
-        actor->GetProperty()->SetAmbient(0.35);
-        actor->GetProperty()->SetDiffuse(0.65);
-        actor->GetProperty()->SetEdgeColor(0.365, 0.408, 0.471);
-        actor->GetProperty()->EdgeVisibilityOn();
-        renderer_->AddActor(actor);
-        SetIsometricView();
-    }
-
-    void MainWindow::ShowMesh(vtkPolyData* surface) {
-        meshMapper_->SetInputData(surface);
-        SetIsometricView();
-        renderWindow_->Render();
-    }
-
-    // Looks at the whole mesh from the front right, with Z up.
-    void MainWindow::SetIsometricView() {
-        auto* camera = renderer_->GetActiveCamera();
-        camera->SetPosition(0.72, 0.51, 0.47);
-        camera->SetFocalPoint(0.0, 0.0, 0.0);
-        camera->SetViewUp(0.0, 0.0, 1.0);
-        renderer_->ResetCamera();
     }
 }
