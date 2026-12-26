@@ -1,9 +1,61 @@
+#include <utility>
+#include <vector>
 #include <vtkCell.h>
 #include <vtkPolyData.h>
 
 #include "Check.h"
 #include "MeshBuilder.h"
 #include "VtkMeshAdapter.h"
+
+namespace {
+    using meshcore::CellType;
+    using meshcore::Vec3;
+
+    // Positive only if every face of a closed surface points outwards.
+    double Volume(vtkPolyData* data) {
+        double sum = 0.0;
+        for (vtkIdType i = 0; i < data->GetNumberOfCells(); ++i) {
+            vtkCell* cell = data->GetCell(i);
+            const auto point = [&](vtkIdType k) {
+                double p[3];
+                data->GetPoint(cell->GetPointId(k), p);
+                return Vec3(p[0], p[1], p[2]);
+            };
+            for (vtkIdType k = 1; k + 1 < cell->GetNumberOfPoints(); ++k) {
+                sum += meshcore::Dot(point(0), meshcore::Cross(point(k), point(k + 1))) / 6.0;
+            }
+        }
+        return sum;
+    }
+
+    void CheckSolids() {
+        // Two unit cubes stacked in Z.
+        meshcore::Mesh mesh;
+        for (int z = 0; z < 3; ++z) {
+            for (const auto& [x, y] : {std::pair(0., 0.), std::pair(1., 0.), std::pair(1., 1.), std::pair(0., 1.)}) {
+                mesh.vertices.push_back({Vec3(x, y, z)});
+            }
+        }
+        mesh.cells = {{CellType::Hexa, {0, 1, 2, 3, 4, 5, 6, 7}, 1}, {CellType::Hexa, {4, 5, 6, 7, 8, 9, 10, 11}, 2}};
+        auto surface = meshrendering::ToPolyData(mesh);
+        CHECK(surface->GetNumberOfCells() == 10); // The shared face is inside.
+        CHECK(std::abs(Volume(surface) - 2.0) < 1e-12);
+
+        const auto check = [&mesh](CellType type, std::vector<uint32_t> indices, int faces, double volume) {
+            mesh.cells = {{type, std::move(indices), 1}};
+            const auto result = meshrendering::ToPolyData(mesh);
+            CHECK(result->GetNumberOfCells() == faces);
+            CHECK(std::abs(Volume(result) - volume) < 1e-12);
+        };
+        check(CellType::Prism, {0, 1, 2, 4, 5, 6}, 5, 0.5);
+        check(CellType::Pyramid, {0, 1, 2, 3, 4}, 5, 1.0 / 3.0);
+        check(CellType::Tetra, {0, 1, 2, 4}, 4, 1.0 / 6.0);
+
+        // A surface cell beside the solid is kept.
+        mesh.cells.push_back({CellType::Quad, {8, 9, 10, 11}, 2});
+        CHECK(meshrendering::ToPolyData(mesh)->GetNumberOfCells() == 5);
+    }
+}
 
 int main() {
     meshcore::MeshBuilder builder;
@@ -15,7 +67,6 @@ int main() {
     builder.AddQuad(3, 2, 1, 0);
     auto mesh = builder.Move();
     mesh.cells.push_back({meshcore::CellType::Line, {0, 2}, 2});
-    mesh.cells.push_back({meshcore::CellType::Tetra, {0, 1, 2, 3}, 3});
 
     const auto data = meshrendering::ToPolyData(mesh);
     CHECK(data->GetNumberOfPoints() == 4);
@@ -30,5 +81,6 @@ int main() {
     CHECK(data->GetCell(2)->GetPointId(0) == 3);
 
     CHECK(meshrendering::ToPolyData({})->GetNumberOfCells() == 0);
+    CheckSolids();
     return Finish();
 }

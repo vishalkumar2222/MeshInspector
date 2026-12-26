@@ -6,7 +6,7 @@
 #include <new>
 #include <utility>
 
-#include "StlImporter.h"
+#include "MeshImport.h"
 #include "VtkMeshAdapter.h"
 
 namespace meshui {
@@ -45,12 +45,15 @@ namespace meshui {
             QString error;
             std::shared_ptr<OpenedMesh> opened;
             try {
-                auto result = meshio::StlImporter().Import(filePath, onProgress);
+                auto result = meshio::ImportMesh(filePath, onProgress);
                 error = QString::fromStdString(result.error);
                 if (result.status == meshio::ImportStatus::Ok) {
                     emit AnalysisStarted();
                     opened = std::make_shared<OpenedMesh>();
                     opened->mesh = std::move(result.mesh);
+                    for (const auto& warning : result.warnings) {
+                        opened->warnings << QString::fromStdString(warning);
+                    }
                     opened->facts = meshanalysis::ComputeMeshFacts(opened->mesh);
                     if (!cancel_) {
                         opened->surface = meshrendering::ToPolyData(opened->mesh);

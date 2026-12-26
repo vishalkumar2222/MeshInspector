@@ -1,31 +1,28 @@
 #include "StlImporter.h"
 
-#include <algorithm>
 #include <array>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <fstream>
 #include <limits>
-#include <new>
-#include <stdexcept>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
 
+#include "ImportSupport.h"
 #include "MeshBuilder.h"
 
 namespace meshio {
 
+    using detail::IsSpace;
+    using detail::ProgressReporter;
+    using detail::ProgressStep;
     using meshcore::Vec3;
 
     namespace {
         constexpr uint64_t HeaderSize = 84;   // 80-byte comment + triangle count.
         constexpr uint64_t TriangleSize = 50; // Normal, 3 corners, 2 spare bytes.
-        constexpr uint64_t ProgressStep = 256 * 1024;
-
-        struct Cancelled {};
 
         struct PositionHash {
             size_t operator()(const std::array<double, 3>& p) const noexcept {
@@ -38,23 +35,6 @@ namespace meshio {
                 }
                 return static_cast<size_t>(hash);
             }
-        };
-
-        class ProgressReporter {
-        public:
-            ProgressReporter(const ProgressCallback& callback, uint64_t total)
-                : callback_(callback), total_(total) {}
-
-            void Report(uint64_t done) const {
-                const double fraction = static_cast<double>(std::min(done, total_)) / static_cast<double>(total_);
-                if (callback_ && !callback_(fraction)) {
-                    throw Cancelled{};
-                }
-            }
-
-        private:
-            const ProgressCallback& callback_;
-            uint64_t total_;
         };
 
         // Collects triangles and merges corners that share a position.
@@ -99,8 +79,6 @@ namespace meshio {
             meshcore::MeshBuilder builder_;
             std::unordered_map<std::array<double, 3>, uint32_t, PositionHash> ids_;
         };
-
-        bool IsSpace(char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
 
         // Removes and returns the first word of the line.
         std::string_view NextWord(std::string_view& line) {
@@ -228,16 +206,8 @@ namespace meshio {
         }
 
         meshcore::Mesh Read(const std::filesystem::path& path, const ProgressCallback& callback) {
-            std::ifstream file(path, std::ios::binary);
-            std::error_code error;
-            const uint64_t size = std::filesystem::file_size(path, error);
-            if (!file || error) {
-                throw std::runtime_error("The file could not be opened.");
-            }
-            if (size == 0) {
-                throw std::runtime_error("The file is empty.");
-            }
-
+            std::ifstream file;
+            const uint64_t size = detail::OpenFile(path, file);
             const ProgressReporter progress(callback, size);
             progress.Report(0);
 
@@ -273,17 +243,6 @@ namespace meshio {
     }
 
     ImportResult StlImporter::Import(const std::filesystem::path& path, const ProgressCallback& progress) const {
-        ImportResult result;
-        try {
-            result.mesh = Read(path, progress);
-            result.status = ImportStatus::Ok;
-        } catch (const Cancelled&) {
-            result.status = ImportStatus::Cancelled;
-        } catch (const std::bad_alloc&) {
-            result.error = "There is not enough memory to load this file.";
-        } catch (const std::exception& e) {
-            result.error = e.what();
-        }
-        return result;
+        return detail::RunImport([&](ImportResult& result) { result.mesh = Read(path, progress); });
     }
 }

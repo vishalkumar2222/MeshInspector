@@ -144,23 +144,34 @@ namespace meshui {
             meshName_->setText(fileName);
             panel_->ShowFacts(controller_->Opened()->facts);
             ShowMesh(controller_->Opened()->surface);
+
+            const QStringList& warnings = controller_->Opened()->warnings;
+            if (!warnings.isEmpty()) {
+                ShowMessage(QMessageBox::Information, tr("%1 was opened, but not everything is shown.").arg(fileName),
+                            warnings.join("\n\n"));
+            }
         });
 
         connect(controller_, &Controller::ImportFailed, this,
                 [this, finish](const QString& fileName, const QString& reason) {
                     finish();
-                    auto* message = new QMessageBox(QMessageBox::Warning, tr("Open mesh"),
-                                                    tr("%1 could not be opened.").arg(fileName),
-                                                    QMessageBox::Ok, this);
-                    message->setTextFormat(Qt::PlainText);
-                    message->setInformativeText(reason);
-                    message->setAttribute(Qt::WA_DeleteOnClose);
-                    message->open();
+                    ShowMessage(QMessageBox::Warning, tr("%1 could not be opened.").arg(fileName), reason);
                 });
     }
 
+    void MainWindow::ShowMessage(int icon, const QString& text, const QString& details) {
+        auto* message = new QMessageBox(static_cast<QMessageBox::Icon>(icon), tr("Open mesh"), text,
+                                        QMessageBox::Ok, this);
+        message->setTextFormat(Qt::PlainText);
+        message->setInformativeText(details);
+        message->setAttribute(Qt::WA_DeleteOnClose);
+        message->open();
+    }
+
     void MainWindow::ChooseMesh() {
-        const QString path = QFileDialog::getOpenFileName(this, tr("Open mesh"), {}, tr("STL files (*.stl)"));
+        const QString path = QFileDialog::getOpenFileName(
+            this, tr("Open mesh"), {},
+            tr("Mesh files (*.stl *.nas *.bdf *.dat);;STL files (*.stl);;Nastran files (*.nas *.bdf *.dat)"));
         if (!path.isEmpty()) {
             controller_->OpenMesh(path);
         }

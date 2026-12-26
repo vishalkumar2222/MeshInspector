@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <atomic>
 #include <memory>
 #include <vtkPolyData.h>
@@ -17,6 +18,7 @@ namespace meshui {
         meshcore::Mesh mesh;
         meshanalysis::MeshFacts facts;
         vtkSmartPointer<vtkPolyData> surface;
+        QStringList warnings; // What the import left out.
     };
 
     // Owns the open mesh and imports files on a background thread. Every signal

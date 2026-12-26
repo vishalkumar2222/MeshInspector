@@ -106,15 +106,18 @@ namespace meshui {
         const auto count = [&locale](size_t value) { return locale.toString(static_cast<qulonglong>(value)); };
         const auto number = [&locale](double value) { return locale.toString(value, 'g', 5); };
 
+        const QString none = QStringLiteral("\u2013");
+        const bool solid = facts.hasSolidCells;
+
         const auto& stats = facts.statistics;
         const auto size = stats.Extents();
         const std::array<QString, 6> texts = {
             count(stats.vertexCount),
             count(stats.cellCount),
-            count(stats.totalEdgeCount),
+            solid ? none : count(stats.totalEdgeCount),
             QStringLiteral("%1 \u00d7 %2 \u00d7 %3").arg(number(size.x), number(size.y), number(size.z)),
-            count(facts.boundaryEdgeCount),
-            number(facts.maxAspectRatio)};
+            solid ? none : count(facts.boundaryEdgeCount),
+            solid ? none : number(facts.maxAspectRatio)};
         for (size_t i = 0; i < texts.size(); ++i) {
             values_[i]->setText(texts[i]);
         }

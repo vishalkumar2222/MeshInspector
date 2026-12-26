@@ -27,5 +27,12 @@ int main() {
     const auto closed = meshanalysis::ComputeMeshFacts(sheet.GetMesh());
     CHECK(closed.boundaryEdgeCount == 0);
     CHECK(closed.statistics.totalEdgeCount == 5);
+
+    // Edge and quality values do not apply to solids.
+    auto solid = sheet.Move();
+    solid.cells.push_back({meshcore::CellType::Tetra, {0, 1, 2, 3}, 4});
+    const auto solidFacts = meshanalysis::ComputeMeshFacts(solid);
+    CHECK(!closed.hasSolidCells && solidFacts.hasSolidCells);
+    CHECK(solidFacts.statistics.cellCount == 5 && solidFacts.boundaryEdgeCount == 0);
     return Finish();
 }

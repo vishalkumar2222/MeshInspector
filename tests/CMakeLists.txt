@@ -2,6 +2,10 @@ add_executable(StlImporterTests StlImporterTests.cpp)
 target_link_libraries(StlImporterTests PRIVATE MeshIo MeshAnalysis)
 add_test(NAME StlImporterTests COMMAND StlImporterTests)
 
+add_executable(NastranImporterTests NastranImporterTests.cpp)
+target_link_libraries(NastranImporterTests PRIVATE MeshIo)
+add_test(NAME NastranImporterTests COMMAND NastranImporterTests)
+
 add_executable(MeshFactsTests MeshFactsTests.cpp)
 target_link_libraries(MeshFactsTests PRIVATE MeshAnalysis)
 add_test(NAME MeshFactsTests COMMAND MeshFactsTests)

@@ -4,7 +4,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGLWidgets)
 find_package(VTK 9.7 REQUIRED COMPONENTS
         CommonCore
         CommonDataModel
-        FiltersSources
+        FiltersGeometry
         GUISupportQt
         InteractionStyle
         InteractionWidgets

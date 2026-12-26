@@ -1,43 +1,96 @@
 #include "VtkMeshAdapter.h"
 
+#include <algorithm>
+#include <vector>
 #include <vtkCellArray.h>
+#include <vtkCellType.h>
+#include <vtkGeometryFilter.h>
 #include <vtkNew.h>
 #include <vtkPoints.h>
 #include <vtkPolyData.h>
+#include <vtkUnstructuredGrid.h>
 
 namespace meshrendering {
 
-    vtkSmartPointer<vtkPolyData> ToPolyData(const meshcore::Mesh& mesh) {
-        using meshcore::CellType;
+    using meshcore::Cell;
+    using meshcore::CellType;
+    using meshcore::Mesh;
 
-        vtkNew<vtkPoints> points;
-        points->SetDataTypeToDouble();
-        points->SetNumberOfPoints(static_cast<vtkIdType>(mesh.vertices.size()));
-        for (size_t i = 0; i < mesh.vertices.size(); ++i) {
-            const auto& p = mesh.vertices[i].position;
-            points->SetPoint(static_cast<vtkIdType>(i), p.x, p.y, p.z);
+    namespace {
+        vtkSmartPointer<vtkPoints> ToPoints(const Mesh& mesh) {
+            auto points = vtkSmartPointer<vtkPoints>::New();
+            points->SetDataTypeToDouble();
+            points->SetNumberOfPoints(static_cast<vtkIdType>(mesh.vertices.size()));
+            for (size_t i = 0; i < mesh.vertices.size(); ++i) {
+                const auto& p = mesh.vertices[i].position;
+                points->SetPoint(static_cast<vtkIdType>(i), p.x, p.y, p.z);
+            }
+            return points;
         }
 
-        vtkNew<vtkCellArray> polys;
-        vtkNew<vtkCellArray> lines;
-        polys->AllocateEstimate(static_cast<vtkIdType>(mesh.cells.size()), 3);
-        for (const auto& cell : mesh.cells) {
-            const bool isSurface = cell.type == CellType::Triangle || cell.type == CellType::Quad ||
-                                   cell.type == CellType::Polygon;
-            if (!isSurface && cell.type != CellType::Line) {
-                continue;
-            }
-            vtkCellArray* target = isSurface ? polys.Get() : lines.Get();
-            target->InsertNextCell(static_cast<int>(cell.indices.size()));
-            for (const auto index : cell.indices) {
-                target->InsertCellPoint(static_cast<vtkIdType>(index));
+        int ToVtkType(CellType type) {
+            switch (type) {
+                case CellType::Line:     return VTK_LINE;
+                case CellType::Triangle: return VTK_TRIANGLE;
+                case CellType::Quad:     return VTK_QUAD;
+                case CellType::Polygon:  return VTK_POLYGON;
+                case CellType::Tetra:    return VTK_TETRA;
+                case CellType::Hexa:     return VTK_HEXAHEDRON;
+                case CellType::Prism:    return VTK_WEDGE;
+                case CellType::Pyramid:  return VTK_PYRAMID;
+                default:                 return VTK_EMPTY_CELL;
             }
         }
 
-        auto data = vtkSmartPointer<vtkPolyData>::New();
-        data->SetPoints(points);
-        data->SetPolys(polys);
-        data->SetLines(lines);
-        return data;
+        vtkSmartPointer<vtkPolyData> SurfaceCells(const Mesh& mesh) {
+            vtkNew<vtkCellArray> polys;
+            vtkNew<vtkCellArray> lines;
+            polys->AllocateEstimate(static_cast<vtkIdType>(mesh.cells.size()), 3);
+            for (const Cell& cell : mesh.cells) {
+                if (cell.type == CellType::Unknown) {
+                    continue;
+                }
+                vtkCellArray* target = cell.type == CellType::Line ? lines.Get() : polys.Get();
+                target->InsertNextCell(static_cast<int>(cell.indices.size()));
+                for (const auto index : cell.indices) {
+                    target->InsertCellPoint(static_cast<vtkIdType>(index));
+                }
+            }
+
+            auto data = vtkSmartPointer<vtkPolyData>::New();
+            data->SetPoints(ToPoints(mesh));
+            data->SetPolys(polys);
+            data->SetLines(lines);
+            return data;
+        }
+
+        // Also handles meshes that mix solids with lines and surface cells.
+        vtkSmartPointer<vtkPolyData> OuterSurface(const Mesh& mesh) {
+            vtkNew<vtkUnstructuredGrid> grid;
+            grid->SetPoints(ToPoints(mesh));
+            grid->Allocate(static_cast<vtkIdType>(mesh.cells.size()));
+            std::vector<vtkIdType> ids;
+            for (const Cell& cell : mesh.cells) {
+                const int type = ToVtkType(cell.type);
+                if (type == VTK_EMPTY_CELL) {
+                    continue;
+                }
+                ids.assign(cell.indices.begin(), cell.indices.end());
+                grid->InsertNextCell(type, static_cast<vtkIdType>(ids.size()), ids.data());
+            }
+
+            vtkNew<vtkGeometryFilter> filter;
+            filter->SetInputData(grid);
+            filter->Update();
+            auto data = vtkSmartPointer<vtkPolyData>::New();
+            data->ShallowCopy(filter->GetOutput());
+            return data;
+        }
+    }
+
+    vtkSmartPointer<vtkPolyData> ToPolyData(const Mesh& mesh) {
+        const bool hasSolids = std::any_of(mesh.cells.begin(), mesh.cells.end(),
+                                           [](const Cell& cell) { return meshcore::IsSolid(cell.type); });
+        return hasSolids ? OuterSurface(mesh) : SurfaceCells(mesh);
     }
 }

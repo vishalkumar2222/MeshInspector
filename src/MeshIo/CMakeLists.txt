@@ -2,6 +2,9 @@ add_library(MeshIo STATIC
         include/MeshImport.h
         include/NastranImporter.h
         include/StlImporter.h
+        src/ImportSupport.h
+        src/MeshImport.cpp
+        src/NastranImporter.cpp
         src/StlImporter.cpp
 )
 

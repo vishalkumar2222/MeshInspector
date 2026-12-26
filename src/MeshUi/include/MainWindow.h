@@ -27,6 +27,7 @@ namespace meshui {
         QWidget* CreateViewBar();
         void ConnectImport();
         void ChooseMesh();
+        void ShowMessage(int icon, const QString& text, const QString& details);
         void AddAxes();
         void AddMeshActor();
         void ShowMesh(vtkPolyData* surface);

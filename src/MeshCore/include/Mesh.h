@@ -52,6 +52,11 @@
             Pyramid = 8
         };
 
+        inline bool IsSolid(CellType type) {
+            return type == CellType::Tetra || type == CellType::Hexa || type == CellType::Prism ||
+                   type == CellType::Pyramid;
+        }
+
         struct Vertex {
             Vec3 position;
         };
