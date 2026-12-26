@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <utility>
 
 #include "ImportBar.h"
 #include "MeshInspectorController.h"
@@ -98,11 +99,18 @@ namespace meshui {
         layout->setSpacing(4);
 
         auto* group = new QButtonGroup(bar);
-        for (const QString& name : {tr("Isometric"), tr("Front"), tr("Right"), tr("Top")}) {
+        const std::pair<QString, ViewDirection> views[] = {{tr("Isometric"), ViewDirection::Isometric},
+                                                           {tr("Front"), ViewDirection::Front},
+                                                           {tr("Right"), ViewDirection::Right},
+                                                           {tr("Top"), ViewDirection::Top}};
+        for (const auto& [name, direction] : views) {
             auto* button = new QPushButton(name);
             button->setCheckable(true);
             button->setFocusPolicy(Qt::TabFocus);
             group->addButton(button);
+            // Clicking the checked button again undoes any rotation or zoom.
+            connect(button, &QPushButton::clicked, this,
+                    [this, direction = direction] { renderer_->SetViewDirection(direction); });
             layout->addWidget(button);
         }
         group->buttons().first()->setChecked(true);

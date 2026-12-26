@@ -4,8 +4,9 @@ A C++17 desktop application for inspecting 3D meshes, and the base for GPU-based
 clipping. The UI uses Qt 6 and rendering uses VTK 9.7.
 
 The application opens STL and Nastran files in the background with a progress bar, draws the
-mesh and shows its main facts. Mesh edges can be turned on and off. Clipping, filling
-the cut surface and the view direction buttons are not implemented yet.
+mesh and shows its main facts. Mesh edges can be turned on and off, and
+buttons show the mesh from the front, right, top or an isometric direction. Clipping and
+filling the cut surface are not implemented yet.
 
 From Nastran files (`.nas`, `.bdf`, `.dat`) it reads `GRID` points and `CTRIA3`,
 `CQUAD4`, `CTETRA`, `CHEXA`, `CPENTA` and `CPYRAM` elements. Local coordinate

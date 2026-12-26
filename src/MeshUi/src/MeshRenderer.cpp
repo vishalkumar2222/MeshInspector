@@ -64,12 +64,12 @@ namespace meshui {
         property->SetEdgeColor(0.365, 0.408, 0.471);
         property->EdgeVisibilityOn();
         renderer_->AddActor(meshActor_);
-        SetIsometricView();
+        ResetView();
     }
 
     void MeshRenderer::ShowMesh(vtkPolyData* surface) {
         meshMapper_->SetInputData(surface);
-        SetIsometricView();
+        ResetView();
         renderWindow_->Render();
     }
 
@@ -78,12 +78,32 @@ namespace meshui {
         renderWindow_->Render();
     }
 
-    // Looks at the whole mesh from the front right, with Z up.
-    void MeshRenderer::SetIsometricView() {
+    void MeshRenderer::SetViewDirection(ViewDirection direction) {
+        direction_ = direction;
+        ResetView();
+        renderWindow_->Render();
+    }
+
+    // Looks at the whole mesh from direction_.
+    void MeshRenderer::ResetView() {
         auto* camera = renderer_->GetActiveCamera();
-        camera->SetPosition(0.72, 0.51, 0.47);
         camera->SetFocalPoint(0.0, 0.0, 0.0);
         camera->SetViewUp(0.0, 0.0, 1.0);
+        switch (direction_) {
+            case ViewDirection::Isometric:
+                camera->SetPosition(0.51, -0.72, 0.47);
+                break;
+            case ViewDirection::Front:
+                camera->SetPosition(0.0, -1.0, 0.0);
+                break;
+            case ViewDirection::Right:
+                camera->SetPosition(1.0, 0.0, 0.0);
+                break;
+            case ViewDirection::Top:
+                camera->SetPosition(0.0, 0.0, 1.0);
+                camera->SetViewUp(0.0, 1.0, 0.0); // The front is at the bottom.
+                break;
+        }
         renderer_->ResetCamera();
     }
 }
