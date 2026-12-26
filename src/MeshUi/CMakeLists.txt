@@ -1,13 +1,26 @@
 add_library(MeshUi STATIC
+        include/ClipPlaneControl.h
         include/MainWindow.h
         include/MeshInspectorController.h
         include/MeshInspectorPanel.h
+        src/ClipPlaneControl.cpp
         src/MainWindow.cpp
         src/MeshInspectorController.cpp
         src/MeshInspectorPanel.cpp
 )
 
 set_target_properties(MeshUi PROPERTIES AUTOMOC ON)
+qt_add_resources(MeshUi MeshUiResources
+        PREFIX "/"
+        BASE resources
+        FILES
+        resources/style.qss
+        resources/icons/check.svg
+        resources/icons/flip.svg
+        resources/icons/logo.svg
+        resources/icons/open.svg
+)
+
 target_include_directories(MeshUi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 target_link_libraries(MeshUi

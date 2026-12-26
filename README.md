@@ -3,8 +3,9 @@
 A C++17 desktop application for inspecting 3D meshes, and the base for GPU-based
 clipping. The UI uses Qt 6 and rendering uses VTK 9.7.
 
-The window currently shows a placeholder cube. Clipping and mesh import are not
-implemented yet.
+The window layout is in place, with a placeholder cube in the 3D view. The
+controls are not connected to the scene: clipping, display options, view
+directions and mesh import are not implemented yet.
 
 ## Project structure
 

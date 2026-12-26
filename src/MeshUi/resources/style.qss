@@ -1,0 +1,55 @@
+/* Orange (#c8481a, #fbeee7) is reserved for clipping. */
+* {
+    font-family: "Segoe UI Variable Text", "Segoe UI";
+    font-size: 14px;
+    color: #1b2029;
+}
+QMainWindow, #inspector, #inspectorContent { background: #ffffff; }
+
+#header { background: #ffffff; border-bottom: 1px solid #dfe3e9; }
+#appTitle { font-size: 16px; font-weight: 600; }
+#meshName, #statName, #planeValue { color: #59616e; }
+
+/* The transparent border reserves room for the keyboard focus ring. */
+QPushButton { border: 2px solid transparent; border-radius: 10px; padding: 0 14px; min-height: 36px; font-weight: 500; }
+QPushButton:focus { border-color: #2b50e0; }
+
+#openButton { background: #1b2029; color: #ffffff; }
+#openButton:hover { background: #333b48; }
+#resetButton { background: transparent; color: #59616e; padding: 0 10px; }
+#resetButton:hover { background: #f0f2f5; }
+
+#viewBar { background: #ffffff; border: 1px solid #dfe3e9; border-radius: 14px; }
+#viewBar QPushButton { background: #ffffff; }
+#viewBar QPushButton:hover { background: #f0f2f5; }
+#viewBar QPushButton:checked { background: #1b2029; color: #ffffff; }
+
+#inspector { border: none; border-left: 1px solid #dfe3e9; }
+#panelTitle { font-size: 20px; font-weight: 600; }
+#sectionTitle { font-size: 15px; font-weight: 600; }
+#statValue { font-weight: 500; }
+
+#clipPlane { background: #f4f6f8; border-radius: 12px; }
+#clipPlane[active="true"] { background: #fbeee7; }
+#clipPlane QCheckBox { font-weight: 600; }
+
+QToolButton { border: 2px solid transparent; border-radius: 10px; background: transparent; }
+QToolButton:hover { background: rgba(27, 32, 41, 20); }
+QToolButton:checked { background: rgba(27, 32, 41, 36); }
+QToolButton:focus { border-color: #2b50e0; }
+
+QCheckBox { spacing: 10px; min-height: 40px; }
+QCheckBox::indicator { width: 16px; height: 16px; border: 1px solid #7a8391; border-radius: 4px; background: #ffffff; }
+QCheckBox::indicator:checked { border-color: #1b2029; background: #1b2029; image: url(:/icons/check.svg); }
+QCheckBox::indicator:focus { border: 2px solid #2b50e0; }
+
+QSlider { min-height: 28px; }
+QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: #cdd3dc; }
+QSlider::handle:horizontal { width: 8px; height: 8px; margin: -7px 0; border: 5px solid #c8481a; border-radius: 9px; background: #ffffff; }
+QSlider::handle:horizontal:focus { background: #1b2029; }
+QSlider::groove:horizontal:disabled { background: #e1e5ea; }
+QSlider::handle:horizontal:disabled { border-color: #e3b9a7; }
+
+QScrollBar:vertical { width: 10px; background: transparent; }
+QScrollBar::handle:vertical { min-height: 32px; margin: 2px; border-radius: 3px; background: #c3cad4; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }

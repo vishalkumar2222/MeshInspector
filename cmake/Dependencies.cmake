@@ -7,6 +7,8 @@ find_package(VTK 9.7 REQUIRED COMPONENTS
         FiltersSources
         GUISupportQt
         InteractionStyle
+        InteractionWidgets
+        RenderingAnnotation
         RenderingCore
         RenderingOpenGL2
 )
