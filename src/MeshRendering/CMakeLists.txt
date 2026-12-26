@@ -1,6 +1,8 @@
 # VTK rendering code; no Qt here.
 add_library(MeshRendering STATIC
+        include/MeshSlicer.h
         include/VtkMeshAdapter.h
+        src/MeshSlicer.cpp
         src/VtkMeshAdapter.cpp
 )
 

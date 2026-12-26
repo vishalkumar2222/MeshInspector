@@ -6,6 +6,7 @@
 #include <vtkAxesActor.h>
 #include <vtkCamera.h>
 #include <vtkCaptionActor2D.h>
+#include <vtkCommand.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkOrientationMarkerWidget.h>
 #include <vtkPlane.h>
@@ -15,6 +16,8 @@
 #include <vtkRenderer.h>
 #include <vtkShaderProperty.h>
 #include <vtkTextProperty.h>
+
+#include "MeshSlicer.h"
 
 namespace meshui {
 
@@ -69,6 +72,7 @@ namespace meshui {
         renderer_->SetBackground(Background.data());
         renderWindow_->AddRenderer(renderer_);
         AddMeshActor();
+        AddCutEdges();
         AddAxes();
     }
 
@@ -116,16 +120,21 @@ namespace meshui {
         ResetView();
     }
 
-    void MeshRenderer::ShowMesh(vtkPolyData* surface, double enclosedVolume) {
+    void MeshRenderer::ShowMesh(vtkPolyData* surface, double enclosedVolume,
+                                const meshrendering::MeshSlicer* slicer) {
         meshMapper_->SetInputData(surface);
         enclosedVolume_ = enclosedVolume;
+        slicer_ = slicer;
         UpdateFill();
+        UpdateCutEdges();
         ResetView();
         renderWindow_->Render();
     }
 
     void MeshRenderer::SetEdgesVisible(bool visible) {
+        showEdges_ = visible;
         meshActor_->GetProperty()->SetEdgeVisibility(visible);
+        UpdateCutEdges();
         renderWindow_->Render();
     }
 
@@ -142,22 +151,29 @@ namespace meshui {
         origin[axis] = position - side * 1e-6 * meshMapper_->GetLength();
         clipPlanes_[axis]->SetNormal(normal.data());
         clipPlanes_[axis]->SetOrigin(origin.data());
+        clipPositions_[axis] = position;
 
         if (enabled != clipped_[axis]) {
             clipped_[axis] = enabled;
-            if (enabled) {
-                meshMapper_->AddClippingPlane(clipPlanes_[axis]);
-            } else {
-                meshMapper_->RemoveClippingPlane(clipPlanes_[axis]);
+            // The edges on a cut are clipped by the other planes only.
+            for (vtkPolyDataMapper* mapper : {meshMapper_.Get(), cutEdgeMappers_[(axis + 1) % 3].Get(),
+                                              cutEdgeMappers_[(axis + 2) % 3].Get()}) {
+                if (enabled) {
+                    mapper->AddClippingPlane(clipPlanes_[axis]);
+                } else {
+                    mapper->RemoveClippingPlane(clipPlanes_[axis]);
+                }
             }
             UpdateFill();
         }
+        UpdateCutEdges(axis);
         renderWindow_->Render();
     }
 
     void MeshRenderer::SetCutFilled(bool filled) {
         fillCut_ = filled;
         UpdateFill();
+        UpdateCutEdges();
         renderWindow_->Render();
     }
 
@@ -184,6 +200,39 @@ namespace meshui {
                 "//VTK::Clip::Dec\nuniform vec4 clipPlanes[6];\nuniform mat3 normalMatrix;\n", false);
             shader->AddFragmentShaderReplacement("//VTK::Clip::Impl", true, ClipShader, false);
             shader->AddFragmentShaderReplacement("//VTK::Light::Impl", true, "//VTK::Light::Impl\n" + fill, false);
+        }
+    }
+
+    void MeshRenderer::AddCutEdges() {
+        for (size_t axis = 0; axis < cutEdgeActors_.size(); ++axis) {
+            cutEdgeActors_[axis]->SetMapper(cutEdgeMappers_[axis]);
+            auto* property = cutEdgeActors_[axis]->GetProperty();
+            property->SetColor(0.36, 0.16, 0.08);
+            property->LightingOff();
+            renderer_->AddActor(cutEdgeActors_[axis]);
+            UpdateCutEdges(static_cast<int>(axis));
+        }
+        renderer_->AddObserver(vtkCommand::StartEvent, this, &MeshRenderer::HideCutEdgesFacingAway);
+    }
+
+    void MeshRenderer::UpdateCutEdges(int axis) {
+        const bool shown = slicer_ && clipped_[axis] && fillCut_ && showEdges_;
+        cutEdgeMappers_[axis]->SetInputData(shown ? slicer_->Slice(axis, clipPositions_[axis])
+                                                  : vtkSmartPointer<vtkPolyData>::New());
+    }
+
+    void MeshRenderer::UpdateCutEdges() {
+        for (int axis = 0; axis < 3; ++axis) {
+            UpdateCutEdges(axis);
+        }
+    }
+
+    // A filled cut has no depth of its own, so it cannot hide the edges of another cut
+    // behind it. Those are always on cuts that face away from the camera.
+    void MeshRenderer::HideCutEdgesFacingAway() {
+        for (size_t axis = 0; axis < cutEdgeActors_.size(); ++axis) {
+            const double side = clipPlanes_[axis]->EvaluateFunction(renderer_->GetActiveCamera()->GetPosition());
+            cutEdgeActors_[axis]->SetVisibility(side < 0.0);
         }
     }
 

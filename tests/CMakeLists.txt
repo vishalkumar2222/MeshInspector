@@ -16,4 +16,9 @@ if (MESHINSPECTOR_BUILD_GUI)
     # Building the app copies the VTK DLLs these tests need.
     add_dependencies(VtkMeshAdapterTests MeshInspector)
     add_test(NAME VtkMeshAdapterTests COMMAND VtkMeshAdapterTests)
+
+    add_executable(MeshSlicerTests MeshSlicerTests.cpp)
+    target_link_libraries(MeshSlicerTests PRIVATE MeshRendering)
+    add_dependencies(MeshSlicerTests MeshInspector)
+    add_test(NAME MeshSlicerTests COMMAND MeshSlicerTests)
 endif ()

@@ -58,6 +58,9 @@ namespace meshui {
                     if (!cancel_) {
                         opened->surface = meshrendering::ToPolyData(opened->mesh);
                         opened->enclosedVolume = meshrendering::EnclosedVolume(opened->surface);
+                        if (opened->enclosedVolume != 0.0) {
+                            opened->slicer = std::make_unique<meshrendering::MeshSlicer>(opened->mesh);
+                        }
                     }
                 }
             } catch (const std::bad_alloc&) {

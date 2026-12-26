@@ -9,6 +9,7 @@
 
 #include "Mesh.h"
 #include "MeshFacts.h"
+#include "MeshSlicer.h"
 
 class QThread;
 
@@ -19,6 +20,7 @@ namespace meshui {
         meshanalysis::MeshFacts facts;
         vtkSmartPointer<vtkPolyData> surface;
         double enclosedVolume = 0.0; // Zero if the surface is not closed.
+        std::unique_ptr<meshrendering::MeshSlicer> slicer; // Uses mesh. Null if the surface is not closed.
         QStringList warnings; // What the import left out.
     };
 

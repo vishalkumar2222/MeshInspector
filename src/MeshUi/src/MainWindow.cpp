@@ -143,7 +143,8 @@ namespace meshui {
         connect(controller_, &Controller::MeshLoaded, this, [this, finish](const QString& fileName) {
             finish();
             meshName_->setText(fileName);
-            renderer_->ShowMesh(controller_->Opened()->surface, controller_->Opened()->enclosedVolume);
+            const OpenedMesh& opened = *controller_->Opened();
+            renderer_->ShowMesh(opened.surface, opened.enclosedVolume, opened.slicer.get());
             panel_->ShowFacts(controller_->Opened()->facts); // Also moves the clip planes to the new mesh.
 
             const QStringList& warnings = controller_->Opened()->warnings;
