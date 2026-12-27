@@ -45,6 +45,7 @@ if (-not $runtime) { throw 'The Visual C++ runtime files were not found.' }
 Copy-Item "$($runtime.FullName)\*.dll" $app
 
 # Licenses and samples.
+Copy-Item "$root\LICENSE" "$app\LICENSE.txt"
 $qt = (Resolve-Path "$(Get-CachePath 'Qt6_DIR')\..\..\..").Path
 $vtk = (Resolve-Path "$(Get-CachePath 'VTK_DIR')\..\..\..").Path
 Copy-Item (Join-Path $qt '..\..\Licenses\LICENSE') "$app\licenses\Qt"

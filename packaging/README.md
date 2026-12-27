@@ -1,7 +1,8 @@
 # Mesh Inspector
 
 A Windows application for looking at and cutting through 3D meshes. This repository
-holds the downloads only; the source code is not published.
+holds the downloads; the source code is at
+[vishalkumar2222/MeshInspector](https://github.com/vishalkumar2222/MeshInspector).
 
 ![A clipped pipe with its element edges on the cut](images/clipped-pipe.png)
 
@@ -33,7 +34,9 @@ Two small meshes to try are in the `samples` folder of the download.
 - From Nastran files it reads `GRID`, `CTRIA3`, `CQUAD4`, `CTETRA`, `CHEXA`, `CPENTA` and
   `CPYRAM`. Local coordinate systems and `INCLUDE` files are not supported.
 
-## Third-party software
+## License
 
-Mesh Inspector uses Qt and VTK. See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt);
+Mesh Inspector is under the MIT License; see `LICENSE.txt` in the download.
+
+It uses Qt and VTK. See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt);
 the full license texts are in the `licenses` folder of the download.

@@ -13,6 +13,15 @@ From Nastran files (`.nas`, `.bdf`, `.dat`) it reads `GRID` points and `CTRIA3`,
 `CQUAD4`, `CTETRA`, `CHEXA`, `CPENTA` and `CPYRAM` elements. Local coordinate
 systems and `INCLUDE` files are not supported.
 
+![A clipped pipe with its element edges on the cut](packaging/images/clipped-pipe.png)
+
+## Download
+
+Get the Windows zip from the [Releases](https://github.com/vishalkumar2222/MeshInspector/releases)
+page, extract all of it, and run `MeshInspector.exe`. It needs 64-bit Windows 10 or 11 and a
+graphics driver with OpenGL 3.2 or newer. The application is not signed, so Windows may show a
+warning when you first start it. Two small meshes to try are in the `samples` folder.
+
 ## Project structure
 
 ```
@@ -72,3 +81,9 @@ libraries only, so a Debug build of the GUI is rejected at configure time.
 
 To build only the core libraries, tests and the console demo, without Qt or VTK, pass
 `-DMESHINSPECTOR_BUILD_GUI=OFF`. CI does this.
+
+## License
+
+Mesh Inspector is under the [MIT License](LICENSE). The download also contains Qt, VTK and the
+Visual C++ runtime, which have their own licenses; see
+[THIRD-PARTY-NOTICES.txt](packaging/THIRD-PARTY-NOTICES.txt).
